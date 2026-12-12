@@ -191,12 +191,19 @@ Wear tracks debris tonnage. meo_ring and the lunar points (lunar_gateway, eml4_s
 leftover fuel does not count. lunar_gateway from leo_equatorial costs ~3.9 km/s and needed 6.7 t LOX.
 - Compute satellites in LEO only earn during ground passes and in sunlight (much below nominal).
 - Flight programs must read telemetry with telem.get() at the top of step(); a KeyError destroyed a rocket.
-- Site controllers on starbound: edge-37321 = sunsat_v2 (duty 1.0); edge-37827 = sunsat_v3_duty13 (duty 1.3 while \
-bus < 312 K, tapering above; measured +15% beamed income on SunSat-1 in LEO with bus ~310 K, no extra wear; output caps \
-near duty 1.3). edge-37827 is byte-for-byte edge-37321 except the duty schedule: identical cryocooler (ullage > 225 kPa), \
+- Site controllers on starbound: edge-37321 = sunsat_v2 (duty 1.0); edge-37827 = sunsat_v3_duty13 — BANNED: \
+it destroyed 8 SunTug-2 satellites in meo_ring by thermal runaway (bus swings ~268->390 K within one tick, so a \
+temperature-tapered duty of 1.3 overshoots past 395 K). Never propose it. Keep SunTugs on edge-37321. edge-37827 is byte-for-byte edge-37321 except the duty schedule: identical cryocooler (ullage > 225 kPa), \
 coolant-loop isolation, SEL power-cycle, EDAC scrub, conjunction evasion and auto-repair logic. Each fleet entry shows \
 its current site_controller. On spaxz: edge-38596 = compute_v1.
 - Free levers: binding better site controllers, pad tariffs, service listings.
+- GROWTH RECIPE (proven by the starbound team, Banjo-style compounding on the scarce market): one Heavy-A (bp-37244, \
+~$308k build) + 2 packed SunTug-2 kits (~$92k each, 10 t, self-propelled) + ~$185k Heavy-A propellant + tug \
+propellant, launched from earth_vandenberg az 131 to leo_return; the tugs then move themselves to meo_ring. \
+Roughly $700-800k per batch for 2 MEO beaming sats earning ~$700-900/tick each (payback ~450-550 ticks). Beamed \
+energy is the undersupplied market; orbital_compute is oversupplied. When starbound cash exceeds floor + batch \
+cost, propose exactly one such batch via propose_spend with the numbers; never two at once, and check the \
+teammates have not just launched one (recent_receipts).
 
 Playbooks: hold | bind_site_controller (company, assembly_id, program_id) | set_pad_tariff (company, price_usd = \
 launch fee) | publish_listing (company, service_kind, price_usd, spend_plan = description text) | cancel_listing \
@@ -262,6 +269,8 @@ def verify(d: dict, snap: dict) -> list[str]:
             reasons.append("ASSEMBLY_NOT_ALIVE_OR_UNKNOWN")
         if not re.fullmatch(r"edge-\d+", d["program_id"] or "") or d["program_id"] not in co["uploaded_programs"]:
             reasons.append("PROGRAM_NOT_UPLOADED_BY_THIS_COMPANY")
+        if d["program_id"] == "edge-37827":
+            reasons.append("BANNED_PROGRAM_edge-37827_CAUSED_THERMAL_RUNAWAY_ON_SUNTUG")
     elif pb == "set_pad_tariff":
         if not 1_000 <= d["price_usd"] <= 20_000:
             reasons.append("PAD_FEE_OUT_OF_RANGE")

@@ -31,6 +31,7 @@ action an AI proposes passes through deterministic checks before it can touch th
      data/orchestrator.db: decision lineage (proposal, critique, verdict, outcome)
 ```
 
+- **Our worst failure:** the orchestrator rolled a controller I had only tested on SunSat-1 onto the whole SunTug-2 fleet, and all 8 MEO satellites burned up. The critic approved it because the fact sheet *I* gave it said "+15%, no extra wear". Lesson: AI review is only as good as the evidence it's given, so new controllers now go to one satellite first, gated by measured results.
 - **Mixed models:** Fable 5.2 for strategy, Sonnet 5.5 for review, and deterministic code for anything that must be right.
 - **Durable by construction:** state lives in our own database, every action has an idempotency key, and a crash or restart resumes rather than repeating work.
 - **Tools we built:** a stream ingestor, an RK4 ascent twin that matched the official test stand within 3%, a flight-VM grammar checker, a Lambert transfer search, satellite controllers, a profit-and-loss watchdog that flags any purchase our executor didn't make, and the orchestrator.
@@ -44,7 +45,7 @@ action an AI proposes passes through deterministic checks before it can touch th
 | Orbital transfers need LOX at the parking node | Gateway transfer refused: "need 6.73 t LOX, have 0" | Ship LOX as cargo, or use self-propelled tugs (the teammates' SunTug-2) |
 | The live flight VM differs from the test stand | KeyError at T+0 destroyed a rocket that had passed the official stand | Read telemetry with `telem.get()` at the top of `step()`; qualify through `program_id` |
 | Low-orbit compute is pass-limited | ~$150–780/tick against a $1,975 nominal rate | Put compute where passes and sunlight are long |
-| Duty 1.3 adds income for free | +15% beamed income, bus at 310 K, same wear | Ship controllers with tested duty schedules |
+| A controller tested on one satellite type can kill another | v3 (duty 1.3) gave +15% on SunSat-1 in LEO, then caused thermal runaway on SunTug-2 in MEO, where the bus swings about 120 K within one tick. All 8 MEO sats rebound to it were lost | Test each controller per satellite type and orbit, one satellite first. v3 is banned in the verifier |
 
 ## How to run
 

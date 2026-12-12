@@ -1,3 +1,6 @@
+# WARNING: DO NOT USE ON SunTug-2. This duty-1.3 controller destroyed 8 SunTug-2 satellites in meo_ring by
+# thermal runaway (bus swings ~268 -> 390 K within one tick, so the temperature taper reacts too late).
+# Only ever tested on SunSat-1 in LEO. Use sunsat_v2 (edge-37321).
 def step_site(telem, mem):
     cmd = {"enabled": True, "duty_cycle": 1.3, "priority": 1, "heater_kw": 0.0, "cryocooler_kw": 0.0, "coolant_loop": "dual",
            "edac_scrub": telem["edac_seu_count"] > 0, "gimbal_dither": True, "evade_conjunction": telem["collision_risk_pct"] > 1.2,
