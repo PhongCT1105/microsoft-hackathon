@@ -31,8 +31,15 @@ SELLER_ORIGIN = "license-seller"
 SELLER_KINDS = {"accept_p2p_contract"}
 
 
+def approved_origin() -> str:
+    """A single user-approved mission may spend; it enforces its own budget and cash floor."""
+    return os.getenv("GROUND_APPROVED_ORIGIN", "")
+
+
 def no_spend_verifier(actions: list[dict[str, Any]], _store: Any, origin: str = "") -> list[str]:
     if spend_allowed():
+        return []
+    if origin and origin == approved_origin():
         return []
     allowed = FREE_KINDS | (SELLER_KINDS if origin == SELLER_ORIGIN else set())
     return [f"NO_SPEND_MODE: '{a.get('kind')}' may cost money" for a in actions if a.get("kind") not in allowed]
