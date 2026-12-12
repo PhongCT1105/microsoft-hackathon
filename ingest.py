@@ -43,6 +43,11 @@ def main():
             more = True
             while more:
                 r = get(f"/v1/company/stream?after_seq={seq}&limit=1000")
+                r.setdefault("stream_epoch", epoch if epoch is not None else 0)
+                if "packets" not in r or "latest_seq" not in r:
+                    print("unexpected response", json.dumps(r)[:300], file=sys.stderr, flush=True)
+                    time.sleep(2)
+                    break
                 if epoch is not None and (r["stream_epoch"] != epoch or r["latest_seq"] < seq):
                     print(f"EPOCH RESET {epoch}->{r['stream_epoch']}", flush=True)
                     seq = 0
@@ -62,7 +67,7 @@ def main():
                 more = r.get("has_more", False)
             backoff = 0.5
             time.sleep(4)
-        except (urllib.error.URLError, TimeoutError, OSError) as e:
+        except Exception as e:  # never die: the repair loop depends on this feed
             print("net error", e, file=sys.stderr, flush=True)
             time.sleep(backoff)
             backoff = min(backoff * 2, 5)
